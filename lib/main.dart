@@ -1,122 +1,152 @@
-import 'dart:convert';
-import 'dart:io';
-import 'package:adevindustries/model/listingsModel.dart';
-import 'package:adevindustries/splash/SplashScreen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
-import 'auth/authenticationScreen.dart';
-import 'constance/global.dart';
-import 'constance/routes.dart';
-import 'constance/themes.dart';
-import 'modules/home/homeScreen.dart';
-import 'modules/introduction/introductionScreen.dart';
-import 'modules/introduction/swipeIndtroduction.dart';
 
-var portfolioMap;
-List marketListData = [];
-
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
-  Map portfolioMap;
-  await getApplicationDocumentsDirectory().then((Directory directory) async {
-    File jsonFile = new File(directory.path + "/portfolio.json");
-    if (jsonFile.existsSync()) {
-      portfolioMap = json.decode(jsonFile.readAsStringSync());
-    } else {
-      jsonFile.createSync();
-      jsonFile.writeAsStringSync("{}");
-      portfolioMap = {};
-    }
-    // ignore: unnecessary_null_comparison
-    if (portfolioMap == null) {
-      portfolioMap = {};
-    }
-    jsonFile = new File(directory.path + "/marketData.json");
-    if (jsonFile.existsSync()) {
-      marketListData = json.decode(jsonFile.readAsStringSync());
-    } else {
-      jsonFile.createSync();
-      jsonFile.writeAsStringSync("[]");
-      marketListData = [];
-    }
-  });
-
-  SystemChrome.setPreferredOrientations(
-    [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown],
-  ).then(
-    (_) => runApp(
-      MyApp(),
-    ),
-  );
+void main() {
+  runApp(const OtanInvestApp());
 }
 
-class MyApp extends StatefulWidget {
-  @override
-  _MyAppState createState() => _MyAppState();
-}
+const blue = Color(0xFF00A6C7);
+const gold = Color(0xFFFFD34E);
 
-class _MyAppState extends State<MyApp> {
-  bool allCoin = false;
-
-  @override
-  void initState() {
-    super.initState();
-    getApiAllData(1);
-  }
-
-  Future<Null> getApiAllData(int index) async {
-    List<CryptoCoinDetail> allCoinList = [];
-    var coindata = await getData1(index);
-    // ignore: unnecessary_null_comparison
-    if (coindata != null) {
-      if (coindata.length != 0) {
-        index += coindata.length;
-        if (index == 1) {
-          setState(() {
-            allCoinList.addAll(coindata);
-          });
-        } else {
-          allCoinList.addAll(coindata);
-          setState(() {
-            allCoinList.removeWhere((length) => length.quote!.uSD!.marketCap == null);
-            if (allCoin == true) {
-              getApiAllData(index);
-            }
-            marketListData.addAll(allCoinList);
-          });
-        }
-      }
-    }
-  }
+class OtanInvestApp extends StatelessWidget {
+  const OtanInvestApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
-      systemNavigationBarDividerColor: Colors.transparent,
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      statusBarBrightness: Brightness.dark,
-      systemNavigationBarColor: AllCoustomTheme.getThemeData().primaryColor,
-      systemNavigationBarIconBrightness: Brightness.light,
-    ));
-    return Container(
-      color: AllCoustomTheme.getThemeData().primaryColor,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'Crypto Trade Wallet UI Kit',
-        routes: routes,
-        theme: AllCoustomTheme.getThemeData(),
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'OTAN INVEST',
+      theme: ThemeData(
+        useMaterial3: true,
+        fontFamily: 'Roboto',
+      ),
+      home: const HomeScreen(),
+    );
+  }
+}
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  Widget menuButton(
+    BuildContext context,
+    String text,
+    IconData icon,
+    Color color,
+  ) {
+    return SizedBox(
+      width: double.infinity,
+      height: 68,
+      child: ElevatedButton.icon(
+        onPressed: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(text)),
+          );
+        },
+        icon: Icon(icon, size: 28),
+        label: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: color,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: gold, width: 2),
+          ),
+        ),
       ),
     );
   }
 
-  var routes = <String, WidgetBuilder>{
-    Routes.SPLASH: (BuildContext context) => SplashScreen(),
-    Routes.Introdution: (BuildContext context) => IntroductionScreen(),
-    Routes.SwipeIntrodution: (BuildContext context) => SwipeIntroductionScreen(),
-    Routes.Auth: (BuildContext context) => AuthenticationScreen(),
-    Routes.Home: (BuildContext context) => HomeScreen(),
-  };
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        width: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              Color(0xFF007FAD),
+              Color(0xFF00B9D4),
+              Color(0xFFE0F8FF),
+            ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Spacer(),
+
+                const Icon(
+                  Icons.wb_sunny,
+                  size: 105,
+                  color: gold,
+                ),
+
+                const SizedBox(height: 15),
+
+                const Icon(
+                  Icons.flutter_dash,
+                  size: 105,
+                  color: gold,
+                ),
+
+                const SizedBox(height: 15),
+
+                const Text(
+                  'OTAN INVEST',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 37,
+                    fontWeight: FontWeight.bold,
+                    color: gold,
+                    letterSpacing: 2,
+                  ),
+                ),
+
+                const SizedBox(height: 45),
+
+                menuButton(
+                  context,
+                  'Тіркелу / Регистрация',
+                  Icons.person_add_alt_1,
+                  blue,
+                ),
+
+                const SizedBox(height: 18),
+
+                menuButton(
+                  context,
+                  'Кіру / Вход',
+                  Icons.login,
+                  Colors.white,
+                ),
+
+                const SizedBox(height: 18),
+
+                menuButton(
+                  context,
+                  'Жобаларды көру / Посмотреть проекты',
+                  Icons.business_center,
+                  Color(0xFFD99C13),
+                ),
+
+                const Spacer(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
